@@ -16,8 +16,11 @@ import gamificationRoutes from './routes/gamification.routes';
 import testRoutes from './routes/test.routes';
 import reportRoutes from './routes/report.routes';
 import adminRoutes from './routes/admin.routes';
+import doubtRoutes from './routes/doubt.routes';
 
 const app = express();
+// Trust a local reverse proxy by default; configure addresses/subnets for remote proxies.
+app.set('trust proxy', ENV.TRUST_PROXY === 'false' ? false : ENV.TRUST_PROXY);
 
 // Security & Middleware
 const allowedOrigins = [
@@ -70,6 +73,7 @@ app.use('/api/gamification', gamificationRoutes);
 app.use('/api/tests', testRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/doubts', doubtRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) => {

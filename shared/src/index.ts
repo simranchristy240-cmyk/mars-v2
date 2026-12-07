@@ -314,3 +314,36 @@ export interface ApiResponse<T = unknown> {
   data?: T;
   error?: string;
 }
+
+export type DoubtStatus = 'ai' | 'awaiting-teacher' | 'answered';
+export type DoubtAuthor = 'student' | 'ai' | 'teacher';
+
+export interface IDoubtMessage {
+  _id: string;
+  author: DoubtAuthor;
+  authorId?: string;
+  authorName?: string;
+  text?: string;
+  videoTime?: number; // seconds into the video when the student asked
+  audio?: { mimeType: string; fileSize: number; durationSec?: number };
+  transcript?: string;
+  aiFailed?: boolean;
+  createdAt: string;
+}
+
+export interface IDoubt {
+  _id: string;
+  studentId: string;
+  courseId: string;
+  topicId: string;
+  lessonId: string;
+  sectionId: string;
+  status: DoubtStatus;
+  escalatedAt?: string;
+  lastMessageAt: string;
+  studentUnread: boolean;
+  teacherUnread: boolean;
+  messages: IDoubtMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
