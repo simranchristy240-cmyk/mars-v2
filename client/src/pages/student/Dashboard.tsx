@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import {
-  Flame,
   Play,
   PlayCircle,
   FileText,
@@ -27,11 +26,9 @@ import {
 import { StudentPageShell } from '../../components/layout/StudentPageShell';
 import { TierUpgradeModal } from '../../components/TierUpgradeModal';
 import { GoalSelectionModal } from '../../components/GoalSelectionModal';
-import { EmptyState, ProgressBar, ProgressRing, TierChip } from '../../components/ui';
+import { EmptyState, ProgressBar, TierChip } from '../../components/ui';
 import '../../styles/pages/dashboard.css';
 
-const XP_PER_LEVEL = 500;
-const WEEK_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 const getTrackEmoji = (title?: string) => {
   if (!title) return '🎓';
@@ -76,12 +73,6 @@ export const StudentDashboard: React.FC = () => {
   const [targetUpgradeTier, setTargetUpgradeTier] = useState<'basic' | 'plus' | 'premium' | undefined>();
   const [showGoalModal, setShowGoalModal] = useState(false);
 
-  const { data: gamificationRes } = useQuery({
-    queryKey: ['gamification-stats'],
-    queryFn: () => api.get('/gamification/stats'),
-    enabled: !!user,
-  });
-
   // Question threads where a teacher has replied and the student hasn't looked yet
   const { data: unreadDoubtsRes } = useQuery({
     queryKey: ['doubts-unread'],
@@ -103,7 +94,6 @@ export const StudentDashboard: React.FC = () => {
     enabled: !!user,
   });
 
-  const stats = gamificationRes?.data?.data;
   const recentProgress = continueRes?.data?.data || [];
   const myCourseData = myCourseRes?.data?.data;
   const activeCourse = myCourseData?.course;
@@ -143,17 +133,6 @@ export const StudentDashboard: React.FC = () => {
     topics[0]?._id;
   const selectedTopic = topics.find((t: any) => t._id === (selectedTopicId || defaultTopicId));
 
-  const xp = stats?.xp ?? 0;
-  const level = stats?.level ?? 1;
-  const levelXp = xp % XP_PER_LEVEL;
-  const levelPct = Math.round((levelXp / XP_PER_LEVEL) * 100);
-  const streak = stats?.currentStreak ?? 0;
-  const today = new Date().getDay();
-  const week = Array.from({ length: 7 }, (_, i) => {
-    const dayIndex = (today - 6 + i + 7) % 7;
-    return { letter: WEEK_LETTERS[dayIndex], active: 6 - i < streak, isToday: i === 6 };
-  });
-
   const openUpgrade = (tier?: 'basic' | 'plus' | 'premium') => {
     setTargetUpgradeTier(tier);
     setShowUpgradeModal(true);
@@ -185,7 +164,7 @@ export const StudentDashboard: React.FC = () => {
       )}
       <div className="ui-bento">
         {/* Hero */}
-        <section className="ui-tile is-inverse span-8 dash-hero ui-rise" style={{ ['--i' as string]: 0 }}>
+        <section className="ui-tile is-inverse dash-hero ui-rise" style={{ ['--i' as string]: 0 }}>
           <div className="ui-sunburst" aria-hidden="true" />
           <div className="dash-hero-top">
             <span className="ui-label">
@@ -239,54 +218,8 @@ export const StudentDashboard: React.FC = () => {
           ) : null}
         </section>
 
-        {/* Streak */}
-        <Link to="/achievements" className="ui-tile is-gold span-4 md-span-3 dash-streak ui-rise" style={{ ['--i' as string]: 1 }}>
-          <div className="ui-row is-between">
-            <span className="ui-label">Daily streak</span>
-            <span className="dash-flame">
-              <Flame size={18} fill="currentColor" />
-            </span>
-          </div>
-          <div className="ui-metric">
-            {streak}
-            <small>{streak === 1 ? 'day' : 'days'}</small>
-          </div>
-          <div className="dash-week">
-            {week.map((d, i) => (
-              <div key={i} className={`dash-week-day${d.active ? ' is-active' : ''}${d.isToday ? ' is-today' : ''}`}>
-                <span className="dash-week-dot">{d.active && <Check size={11} strokeWidth={3} />}</span>
-                <span>{d.letter}</span>
-              </div>
-            ))}
-          </div>
-          {stats?.longestStreak ? <div className="ui-faint">Best run · {stats.longestStreak} days</div> : null}
-        </Link>
-
-        {/* Level */}
-        <Link to="/achievements" className="ui-tile span-4 md-span-3 dash-level ui-rise" style={{ ['--i' as string]: 2 }}>
-          <div className="ui-row is-nowrap" style={{ ['--gap' as string]: '18px' }}>
-            <ProgressRing value={levelPct} size={84} stroke={8} color="var(--ui-gold)">
-              <div className="dash-level-ring">
-                <span>Lv</span>
-                {level}
-              </div>
-            </ProgressRing>
-            <div className="ui-grow">
-              <div className="ui-label">Experience</div>
-              <div className="ui-metric" style={{ fontSize: '2rem' }}>
-                {xp.toLocaleString()}
-                <small>XP</small>
-              </div>
-              <div className="ui-faint">
-                {XP_PER_LEVEL - levelXp} XP to level {level + 1}
-              </div>
-            </div>
-          </div>
-          <ArrowUpRight size={18} className="dash-corner-arrow" />
-        </Link>
-
         {/* Course progress */}
-        <div className="ui-tile span-4 md-span-3 ui-rise" style={{ ['--i' as string]: 3 }}>
+        <div className="ui-tile span-6 md-span-3 ui-rise" style={{ ['--i' as string]: 1 }}>
           <div className="ui-row is-between" style={{ marginBottom: 14 }}>
             <span className="ui-label">Course progress</span>
             <span className="ui-chip">{doneLessons}/{allLessons.length} lessons</span>
@@ -301,7 +234,7 @@ export const StudentDashboard: React.FC = () => {
         </div>
 
         {/* Track */}
-        <div className="ui-tile is-muted span-4 md-span-3 dash-track ui-rise" style={{ ['--i' as string]: 4 }}>
+        <div className="ui-tile is-muted span-6 md-span-3 dash-track ui-rise" style={{ ['--i' as string]: 2 }}>
           {activeCourse ? (
             <>
               <div className="ui-row is-nowrap">

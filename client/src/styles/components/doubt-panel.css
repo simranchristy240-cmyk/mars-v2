@@ -10,7 +10,7 @@
   right: 0;
   bottom: 0;
   width: min(420px, 100vw);
-  z-index: 950;
+  z-index: 1000;
   display: flex;
   flex-direction: column;
   background: var(--ui-tile-bg, var(--bg-card));
@@ -33,6 +33,10 @@
   gap: 8px;
   padding: 14px 14px 12px 18px;
   border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.doubt-close {
   flex-shrink: 0;
 }
 
@@ -361,7 +365,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 940;
+    z-index: 990;
     background: rgba(2, 6, 23, 0.6);
   }
 

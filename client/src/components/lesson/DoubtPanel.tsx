@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { X, Send, Mic, Square, Trash2, ChevronLeft, Plus, GraduationCap, RefreshCw, Sparkles } from 'lucide-react';
 import { IDoubt } from '@mars/shared';
@@ -148,6 +149,16 @@ export const DoubtPanel: React.FC<DoubtPanelProps> = ({ open, onClose, lessonId,
     if (el) el.scrollTop = el.scrollHeight;
   }, [active?.messages.length, sendMutation.isPending, view?.mode]);
 
+  // Escape closes the panel.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const busy = sendMutation.isPending || actionMutation.isPending;
@@ -164,7 +175,8 @@ export const DoubtPanel: React.FC<DoubtPanelProps> = ({ open, onClose, lessonId,
   const untranscribedVoice =
     active?.status === 'awaiting-teacher' && !hasAiReply && active.messages.some((m) => m.audio && !m.transcript && !m.text);
 
-  return (
+  // Rendered on <body>: inside the page it sits under the sticky top bar, which hid the header and its close button.
+  return createPortal(
     <>
       <div className="doubt-backdrop" onClick={onClose} aria-hidden="true" />
       <aside className="doubt-panel" role="dialog" aria-label="Ask a doubt">
@@ -178,8 +190,8 @@ export const DoubtPanel: React.FC<DoubtPanelProps> = ({ open, onClose, lessonId,
             <strong>Ask a doubt</strong>
             <span className="ui-truncate">{section.title || (section.type === 'video' ? 'This video' : 'This reading')}</span>
           </div>
-          <button type="button" className="ui-icon-btn" onClick={onClose} aria-label="Close">
-            <X size={18} />
+          <button type="button" className="ui-btn is-outline is-sm doubt-close" onClick={onClose} aria-label="Close Ask a doubt">
+            <X size={16} /> Close
           </button>
         </header>
 
@@ -334,6 +346,7 @@ export const DoubtPanel: React.FC<DoubtPanelProps> = ({ open, onClose, lessonId,
           </footer>
         )}
       </aside>
-    </>
+    </>,
+    document.body
   );
 };

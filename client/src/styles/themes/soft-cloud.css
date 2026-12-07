@@ -130,35 +130,3 @@ html[data-theme='soft-cloud'] .shell-logo {
 html[data-theme='soft-cloud'] .ui-tile.is-muted {
   box-shadow: var(--tile-shadow);
 }
-
-/* Oversized logo sunburst drifting behind the content */
-html[data-theme='soft-cloud'] body::before {
-  content: '';
-  position: fixed;
-  z-index: -1;
-  top: -38vmax;
-  right: -30vmax;
-  width: 90vmax;
-  height: 90vmax;
-  pointer-events: none;
-  background: repeating-conic-gradient(
-    from 190deg at 50% 50%,
-    rgba(226, 174, 42, 0.1) 0deg 3deg,
-    transparent 3deg 11deg
-  );
-  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0 16%, #000 17% 42%, transparent 62%);
-  mask: radial-gradient(circle at 50% 50%, transparent 0 16%, #000 17% 42%, transparent 62%);
-  animation: soft-cloud-rays 120s linear infinite;
-}
-
-@keyframes soft-cloud-rays {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-theme='soft-cloud'] body::before {
-    animation: none;
-  }
-}
