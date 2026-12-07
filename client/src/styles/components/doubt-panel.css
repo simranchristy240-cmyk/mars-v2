@@ -1,0 +1,395 @@
+/* Ask a doubt: student drawer, shared conversation bubbles, voice notes */
+
+.doubt-backdrop {
+  display: none;
+}
+
+.doubt-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-tile-bg, var(--bg-card));
+  border-left: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  animation: doubt-slide-in 0.28s var(--ui-ease, ease);
+  /* The page body disables selection; students must be able to select and edit their own text. */
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+@keyframes doubt-slide-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.doubt-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 12px 18px;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.doubt-head-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.doubt-head-title strong {
+  font-family: var(--font-family-heading);
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.doubt-head-title span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.doubt-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.doubt-intro {
+  margin: auto 0;
+  text-align: center;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.doubt-intro svg {
+  color: var(--gold, var(--accent));
+}
+
+/* Thread list */
+.doubt-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doubt-list-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--ui-tile-muted, var(--bg-secondary));
+  color: var(--text-primary);
+  transition: background 0.2s;
+}
+
+.doubt-list-item:hover {
+  background: var(--accent-light, var(--ui-tile-muted));
+}
+
+.doubt-list-preview {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.doubt-list-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+}
+
+/* Conversation */
+.doubt-messages {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.doubt-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 92%;
+  align-self: flex-start;
+}
+
+.doubt-msg.is-mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.doubt-msg.is-pending {
+  opacity: 0.6;
+}
+
+.doubt-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.doubt-msg-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.doubt-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border-top-left-radius: 6px;
+  background: var(--ui-tile-muted, var(--bg-secondary));
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  min-width: 0;
+}
+
+.doubt-msg.is-mine .doubt-bubble {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.doubt-msg.is-teacher:not(.is-mine) .doubt-bubble {
+  background: var(--ui-gold-soft, var(--gold-soft));
+}
+
+.doubt-msg.is-ai .doubt-bubble {
+  border: 1px solid var(--border-color);
+  background: transparent;
+}
+
+.doubt-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.doubt-transcript {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.doubt-time-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* Voice notes */
+.voice-note-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.voice-note-btn:disabled {
+  cursor: progress;
+}
+
+.voice-note-audio {
+  width: 100%;
+  min-width: 220px;
+  height: 36px;
+}
+
+.voice-note-spin {
+  animation: doubt-spin 0.9s linear infinite;
+}
+
+@keyframes doubt-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Notices */
+.doubt-notice {
+  font-size: 0.85rem;
+}
+
+.doubt-notice-actions,
+.doubt-escalate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.doubt-notice-actions {
+  margin-top: 10px;
+}
+
+.doubt-escalate {
+  justify-content: flex-end;
+  font-size: 0.82rem;
+}
+
+.doubt-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  animation: doubt-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes doubt-pulse {
+  50% { opacity: 0.45; }
+}
+
+/* Composer */
+.doubt-composer {
+  flex-shrink: 0;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doubt-composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.doubt-input {
+  flex: 1;
+  min-height: 52px;
+  max-height: 160px;
+  resize: none;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+.doubt-send {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.doubt-recording {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.doubt-recording > button {
+  margin-left: auto;
+}
+
+.doubt-rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--error);
+  animation: doubt-pulse 1s ease-in-out infinite;
+}
+
+.doubt-error {
+  font-size: 0.82rem;
+  color: var(--error);
+}
+
+.doubt-disclosure {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Lesson header trigger */
+.doubt-open-btn {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.doubt-open-btn .ui-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+}
+
+@media (max-width: 767px) {
+  .doubt-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 940;
+    background: rgba(2, 6, 23, 0.6);
+  }
+
+  .doubt-panel {
+    top: auto;
+    left: 0;
+    width: 100%;
+    height: 86vh;
+    height: 86dvh;
+    border-left: none;
+    border-radius: 24px 24px 0 0;
+    animation-name: doubt-slide-up;
+  }
+
+  .doubt-open-btn .doubt-open-label {
+    display: none;
+  }
+
+  @keyframes doubt-slide-up {
+    from { transform: translateY(32px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doubt-panel,
+  .doubt-thinking,
+  .doubt-rec-dot {
+    animation: none;
+  }
+}

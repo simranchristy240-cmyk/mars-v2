@@ -17,6 +17,7 @@ import {
   Flag,
   Columns,
   Eye,
+  MessageCircleQuestion,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { HtmlContent } from '../../components/RichTextEditor';
@@ -27,6 +28,7 @@ import { StudentPageShell } from '../../components/layout/StudentPageShell';
 import { PdfNotesViewer } from '../../components/lesson/PdfNotesViewer';
 import { VimeoPlayer, formatTime } from '../../components/lesson/VimeoPlayer';
 import { EmptyState } from '../../components/ui';
+import { DoubtPanel, useSectionDoubts } from '../../components/lesson/DoubtPanel';
 import '../../styles/pages/lesson.css';
 
 const SECTION_META: Record<string, { label: string; icon: React.ReactNode }> = {
@@ -47,6 +49,7 @@ export const Lesson: React.FC = () => {
   const { isDrawerOpen, toggleDrawer, closeDrawer, setHasDrawerContent } = useDrawer();
 
   const targetSectionId = new URLSearchParams(location.search).get('sectionId');
+  const targetDoubtId = new URLSearchParams(location.search).get('doubt');
 
   const [activeSectionIdx, setActiveSectionIdx] = useState(0);
   const [selectedOpt, setSelectedOpt] = useState<string[]>([]);
@@ -58,6 +61,9 @@ export const Lesson: React.FC = () => {
   const [mobileTab, setMobileTab] = useState<'video' | 'notes'>('video');
   const videoTileRef = useRef<HTMLDivElement | null>(null);
   const [videoTileHeight, setVideoTileHeight] = useState<number | undefined>(undefined);
+  // Ask a doubt: the panel opens straight away when arriving from a "teacher replied" link
+  const [doubtOpen, setDoubtOpen] = useState(!!targetDoubtId);
+  const videoTimeRef = useRef<number | undefined>(undefined);
 
   // Register that drawer content exists when in Lesson page
   useEffect(() => {
@@ -84,6 +90,15 @@ export const Lesson: React.FC = () => {
   const sections = lesson?.sections || [];
   const currentSection = sections[activeSectionIdx];
   const effectiveCourseId = lesson?.courseId?._id || lesson?.courseId;
+
+  // Students can ask about videos and readings; quick-check questions are excluded.
+  const canAskDoubt = !isAdmin && !!currentSection && (currentSection.type === 'video' || currentSection.type === 'text');
+  const { data: sectionDoubts = [] } = useSectionDoubts(lesson?._id, currentSection?._id, canAskDoubt);
+  const hasUnreadDoubt = sectionDoubts.some((d) => d.studentUnread);
+
+  useEffect(() => {
+    videoTimeRef.current = undefined;
+  }, [currentSection?._id]);
 
   // Jump to specific section if sectionId is passed in URL query
   useEffect(() => {
@@ -368,6 +383,20 @@ export const Lesson: React.FC = () => {
                 </button>
               </div>
             )}
+
+            {canAskDoubt && (
+              <button
+                type="button"
+                className="ui-btn is-outline is-sm doubt-open-btn"
+                onClick={() => setDoubtOpen((open) => !open)}
+                aria-expanded={doubtOpen}
+                title="Ask a question about this section"
+              >
+                <MessageCircleQuestion size={15} />
+                <span className="doubt-open-label">Ask a doubt</span>
+                {hasUnreadDoubt && <span className="ui-dot" aria-label="New reply from your teacher" />}
+              </button>
+            )}
           </header>
 
           {/* Slim section stepper */}
@@ -420,6 +449,7 @@ export const Lesson: React.FC = () => {
                             endTime={currentSection.videoEndTime}
                             title={currentSection.title || 'Anatomy Lesson Video'}
                             onEnded={() => completeMutation.mutate(currentSection._id)}
+                            onTimeUpdate={(seconds) => { videoTimeRef.current = seconds; }}
                           />
                         </div>
                         <div className="les-video-bottom-bar">
@@ -488,6 +518,7 @@ export const Lesson: React.FC = () => {
                       endTime={currentSection.videoEndTime}
                       title={currentSection.title || 'Anatomy Lesson Video'}
                       onEnded={() => completeMutation.mutate(currentSection._id)}
+                      onTimeUpdate={(seconds) => { videoTimeRef.current = seconds; }}
                     />
                   </div>
                   <div className="les-video-bottom-bar">
@@ -662,6 +693,17 @@ export const Lesson: React.FC = () => {
           )}
         </div>
       </main>
+
+      {canAskDoubt && (
+        <DoubtPanel
+          open={doubtOpen}
+          onClose={() => setDoubtOpen(false)}
+          lessonId={lesson._id}
+          section={currentSection}
+          getVideoTime={() => videoTimeRef.current}
+          initialDoubtId={targetDoubtId}
+        />
+      )}
 
       {/* Upgrades Modal for locked lesson items */}
       <TierUpgradeModal

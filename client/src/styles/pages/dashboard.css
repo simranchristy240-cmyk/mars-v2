@@ -377,3 +377,25 @@
   margin-top: auto !important;
   padding-top: 18px;
 }
+
+/* Teacher replied to a question */
+.dash-doubt-callout {
+  margin-bottom: 16px;
+  align-items: flex-start;
+}
+
+.dash-doubt-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 4px;
+}
+
+.dash-doubt-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: underline;
+}

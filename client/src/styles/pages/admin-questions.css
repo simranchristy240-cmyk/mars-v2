@@ -1,0 +1,144 @@
+/* Admin: student questions inbox */
+
+.aq-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.aq-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.aq-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.aq-course {
+  width: auto;
+  min-width: 180px;
+}
+
+.aq-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.aq-list {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+}
+
+.aq-pad {
+  padding: 16px;
+}
+
+.aq-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  text-align: left;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  transition: background 0.2s;
+}
+
+.aq-item:hover,
+.aq-item.is-selected {
+  background: var(--ui-tile-muted);
+}
+
+.aq-item.is-selected {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.aq-item-top,
+.aq-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.82rem;
+}
+
+.aq-item-when {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+}
+
+.aq-item-preview {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.aq-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 360px;
+}
+
+.aq-thread-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.aq-context {
+  margin-top: 4px;
+  font-size: 0.82rem;
+}
+
+.aq-messages {
+  max-height: calc(100vh - 480px);
+  min-height: 160px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.aq-reply {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.aq-reply .ui-textarea {
+  width: 100%;
+}
+
+.aq-error {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  color: var(--error);
+}
+
+@media (max-width: 900px) {
+  .aq-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .aq-list {
+    max-height: 320px;
+  }
+
+  .aq-messages {
+    max-height: none;
+  }
+}

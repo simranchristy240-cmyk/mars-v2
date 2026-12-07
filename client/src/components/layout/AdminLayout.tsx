@@ -2,13 +2,22 @@ import React from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { AmbientBackground } from './AmbientBackground';
 import { useAuth } from '../../contexts/AuthContext';
-import { BookOpen, LayoutDashboard, LogOut, PlusCircle } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import api from '../../services/api';
+import { BookOpen, LayoutDashboard, LogOut, MessageCircleQuestion, PlusCircle } from 'lucide-react';
 
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const isBuilder = location.pathname.startsWith('/admin/builder');
+
+  // Questions students have sent to a teacher and that nobody has answered yet
+  const { data: awaitingQuestions = 0 } = useQuery({
+    queryKey: ['admin-doubts-count'],
+    queryFn: async () => ((await api.get('/doubts/admin/count')).data.data?.awaiting as number) || 0,
+    refetchInterval: 60000,
+  });
 
   const handleLogout = () => {
     logout();
@@ -81,6 +90,26 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               </NavLink>
               <NavLink to="/admin/builder" style={linkStyle}>
                 <PlusCircle size={16} /> New Course
+              </NavLink>
+              <NavLink to="/admin/questions" style={linkStyle}>
+                <MessageCircleQuestion size={16} /> Student questions
+                {awaitingQuestions > 0 && (
+                  <span
+                    aria-label={`${awaitingQuestions} awaiting a reply`}
+                    style={{
+                      minWidth: 20,
+                      padding: '1px 6px',
+                      borderRadius: 999,
+                      background: 'var(--error)',
+                      color: '#fff',
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {awaitingQuestions}
+                  </span>
+                )}
               </NavLink>
             </nav>
           </div>

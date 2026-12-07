@@ -23,6 +23,7 @@ import { Pricing } from './pages/student/Pricing';
 
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { CourseBuilder } from './pages/admin/CourseBuilder';
+import { StudentQuestions } from './pages/admin/StudentQuestions';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -112,6 +113,7 @@ export const App: React.FC = () => {
                 <Route path="/admin" element={<AdminDashboard />} />
                 <Route path="/admin/builder" element={<CourseBuilder />} />
                 <Route path="/admin/builder/:courseId" element={<CourseBuilder />} />
+                <Route path="/admin/questions" element={<StudentQuestions />} />
               </Route>
 
               <Route path="*" element={<Navigate to="/login" replace />} />

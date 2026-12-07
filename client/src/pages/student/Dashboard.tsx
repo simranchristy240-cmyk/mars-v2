@@ -22,6 +22,7 @@ import {
   Target,
   RefreshCw,
   FileSpreadsheet,
+  GraduationCap,
 } from 'lucide-react';
 import { StudentPageShell } from '../../components/layout/StudentPageShell';
 import { TierUpgradeModal } from '../../components/TierUpgradeModal';
@@ -80,6 +81,15 @@ export const StudentDashboard: React.FC = () => {
     queryFn: () => api.get('/gamification/stats'),
     enabled: !!user,
   });
+
+  // Question threads where a teacher has replied and the student hasn't looked yet
+  const { data: unreadDoubtsRes } = useQuery({
+    queryKey: ['doubts-unread'],
+    queryFn: () => api.get('/doubts/unread'),
+    enabled: user?.role === 'student',
+  });
+  const unreadDoubts: Array<{ _id: string; sectionId: string; lessonId?: { _id: string; title?: string } }> =
+    unreadDoubtsRes?.data?.data || [];
 
   const { data: continueRes } = useQuery({
     queryKey: ['continue-learning'],
@@ -158,6 +168,21 @@ export const StudentDashboard: React.FC = () => {
 
   return (
     <StudentPageShell>
+      {unreadDoubts.length > 0 && (
+        <div className="ui-callout is-gold dash-doubt-callout" role="status">
+          <GraduationCap size={20} />
+          <div className="ui-grow">
+            <strong>{unreadDoubts.length === 1 ? 'Your teacher replied to your question' : `Your teacher replied to ${unreadDoubts.length} questions`}</strong>
+            <div className="dash-doubt-links">
+              {unreadDoubts.filter((d) => d.lessonId?._id).map((d) => (
+                <Link key={d._id} to={`/lesson/${d.lessonId!._id}?sectionId=${d.sectionId}&doubt=${d._id}`}>
+                  {d.lessonId!.title || 'Open lesson'} <ArrowRight size={13} />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       <div className="ui-bento">
         {/* Hero */}
         <section className="ui-tile is-inverse span-8 dash-hero ui-rise" style={{ ['--i' as string]: 0 }}>

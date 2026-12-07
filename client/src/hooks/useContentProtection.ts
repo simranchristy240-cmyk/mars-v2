@@ -13,6 +13,11 @@ export const useContentProtection = (enabled: boolean = true) => {
 
     // 2. Intercept Copy / Cut / Select All / Save / PrintScreen shortcuts
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Students may copy, select and edit what they type themselves (e.g. a question to the teacher).
+      const target = e.target as HTMLElement | null;
+      const isTyping = !!target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
+      if (isTyping && e.ctrlKey && !e.shiftKey && (e.key === 'c' || e.key === 'a')) return;
+
       if (
         (e.ctrlKey && (e.key === 'c' || e.key === 'u' || e.key === 's' || e.key === 'a' || e.key === 'p')) ||
         (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) ||
